@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proyecto NEXUS · Agile Project Decision Challenge</title>
+<style>
+:root{
+ --bg:#10130f;
+ --bg2:#191d16;
+ --panel:#1f241b;
+ --panel2:#272d22;
+ --paper:#ece9df;
+ --text:#f2f0e8;
+ --muted:#a8ad9c;
+ --olive:#8a9a5b;
+ --olive2:#667447;
+ --amber:#d6a83b;
+ --red:#b85e56;
+ --line:rgba(255,255,255,.11);
+ --shadow:0 28px 80px rgba(0,0,0,.38);
+ --r:24px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:
+ radial-gradient(circle at 10% 10%,rgba(138,154,91,.12),transparent 25%),
+ radial-gradient(circle at 90% 15%,rgba(214,168,59,.08),transparent 22%),
+ linear-gradient(135deg,var(--bg),var(--bg2));color:var(--text)}
+body{min-height:100vh}
+button,input{font:inherit}
+.app{max-width:1220px;margin:auto;padding:24px 22px 56px}
+.topbar{
+ position:sticky;top:12px;z-index:50;
+ display:flex;gap:12px;align-items:center;
+ background:rgba(16,19,15,.84);backdrop-filter:blur(14px);
+ border:1px solid var(--line);border-radius:18px;padding:12px 14px;
+ box-shadow:0 12px 40px rgba(0,0,0,.25)
+}
+.brand{font-weight:950;letter-spacing:.08em;font-size:13px}
+.spacer{flex:1}
+.badge{padding:8px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:12px}
+.progress{height:8px;flex:1;max-width:320px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--olive),var(--amber));transition:.35s ease}
+.screen{display:none}.screen.active{display:block;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hero{min-height:78vh;display:grid;align-content:center;gap:24px}
+.kicker{color:var(--amber);font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:900}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(50px,8vw,110px);line-height:.89;letter-spacing:-.065em}
+h2{font-size:clamp(34px,5vw,66px);line-height:.98;letter-spacing:-.05em}
+h3{font-size:clamp(22px,2.6vw,34px);letter-spacing:-.025em}
+p{font-size:18px;line-height:1.55;color:var(--muted)}
+.grad{background:linear-gradient(90deg,#fff,var(--paper),#b8c28d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{
+ background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.035));
+ border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)
+}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.btn{
+ border:1px solid var(--line);background:#242a20;color:var(--text);
+ padding:14px 18px;border-radius:15px;font-weight:850;cursor:pointer;transition:.2s ease
+}
+.btn:hover{transform:translateY(-2px);border-color:rgba(138,154,91,.5)}
+.btn.primary{background:linear-gradient(90deg,var(--olive2),var(--olive));color:#0e120c;border:none}
+.btn.amber{background:rgba(214,168,59,.12);border-color:rgba(214,168,59,.35)}
+.input{
+ width:100%;padding:16px;border-radius:14px;border:1px solid var(--line);
+ background:#1c2118;color:#fff;outline:none
+}
+.input:focus{border-color:rgba(138,154,91,.65)}
+.instruction{border-left:4px solid var(--olive);background:rgba(138,154,91,.07);padding:15px 17px;border-radius:14px}
+.mission{display:grid;gap:20px}
+.dashboard{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.metric{padding:14px;border-radius:16px;background:#1b2017;border:1px solid var(--line)}
+.metric strong{font-size:22px;display:block}
+.metric span{font-size:12px;color:var(--muted)}
+.timeline{display:flex;gap:10px;overflow:auto;padding-bottom:6px}
+.timeline .node{
+ min-width:120px;padding:12px;border-radius:14px;border:1px solid var(--line);background:#1b2017;
+ font-size:12px;color:var(--muted)
+}
+.timeline .node.active{border-color:rgba(214,168,59,.5);color:#fff;background:rgba(214,168,59,.08)}
+.scene{
+ display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:stretch
+}
+.scene-board{min-height:360px;position:relative;overflow:hidden}
+.person{
+ position:absolute;width:120px;padding:12px;border-radius:16px;text-align:center;
+ background:#23291f;border:1px solid var(--line);cursor:grab;user-select:none
+}
+.person small{display:block;color:var(--muted);margin-top:4px}
+.p1{left:7%;top:17%}.p2{left:7%;bottom:15%}.p3{right:7%;top:17%}.p4{right:7%;bottom:15%}
+.room{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:42%;height:46%;border:2px dashed rgba(138,154,91,.45);border-radius:24px;
+ display:grid;place-items:center;text-align:center;color:#c4cbb4;background:rgba(138,154,91,.05)
+}
+.room.over{background:rgba(138,154,91,.12);border-color:var(--olive)}
+.action-stack{display:grid;gap:10px}
+.action{padding:14px;border-radius:14px;border:1px solid var(--line);background:#20251c;cursor:pointer}
+.action.selected{outline:2px solid var(--olive)}
+.consequence{display:none;padding:16px;border-radius:14px;background:#191e16;border:1px solid var(--line)}
+.consequence.show{display:block}
+.stat-delta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.delta{padding:7px 9px;border-radius:999px;font-size:12px;border:1px solid var(--line)}
+.pos{color:#cfe7a9}.neg{color:#efaaa4}
+.slider-grid{display:grid;grid-template-columns:1fr 260px;gap:18px;align-items:center}
+input[type=range]{width:100%}
+.release-board{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.release{padding:16px;border-radius:16px;background:#1d2219;border:1px solid var(--line);min-height:135px}
+.release strong{display:block;margin-bottom:8px}
+.token{display:inline-block;margin:5px;padding:8px 10px;border-radius:999px;background:#2c3425;border:1px solid var(--line);cursor:grab}
+.negotiation{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.factor{padding:14px;border-radius:14px;background:#1c2118;border:1px solid var(--line)}
+.factor strong{font-size:28px}
+.choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.choice{padding:16px;border:1px solid var(--line);border-radius:16px;background:#20251c;cursor:pointer}
+.choice:hover{border-color:rgba(138,154,91,.55)}
+.choice.selected{outline:2px solid var(--olive)}
+.roadmap{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.month{padding:14px 8px;text-align:center;border-radius:14px;background:#1b2017;border:1px solid var(--line);font-size:12px;min-height:86px}
+.event{padding:16px;border-radius:14px;background:rgba(184,94,86,.08);border:1px solid rgba(184,94,86,.35)}
+.false-grid{display:grid;gap:12px}
+.false-card{padding:16px;border:1px solid var(--line);border-radius:16px;background:#1d2219}
+.cert{
+ background:#f1efe6;color:#172014;border-radius:28px;padding:38px;border:8px solid #d5d0c0;
+ box-shadow:var(--shadow)
+}
+.cert h2,.cert h3{color:#172014}
+.cert p{color:#4f5a49}
+.certName{font-size:clamp(36px,5vw,64px);font-weight:950;margin:24px 0 8px}
+.certLine{height:1px;background:#c8c2b2;margin:24px 0}
+.center{text-align:center}.hide{display:none!important}
+@media(max-width:900px){
+ .g2,.g3,.scene,.negotiation,.choice-grid{grid-template-columns:1fr}
+ .dashboard{grid-template-columns:repeat(2,1fr)}
+ .release-board{grid-template-columns:repeat(2,1fr)}
+ .roadmap{grid-template-columns:repeat(4,1fr)}
+ .progress{max-width:none;min-width:100%;order:8}
+ .topbar{flex-wrap:wrap}
+}
+@media print{
+ body{background:#fff}.topbar,.no-print{display:none!important}.app{max-width:none;padding:0}.screen{display:none!important}#final{display:block!important}
+ .cert{box-shadow:none;border:5px solid #333;min-height:92vh;display:grid;align-content:center}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="topbar">
+  <div class="brand">PROYECTO NEXUS</div>
+  <span class="badge" id="studentBadge">Sin registro</span>
+  <span class="badge" id="phaseBadge">Inicio</span>
+  <div class="spacer"></div>
+  <div class="progress"><span id="bar"></span></div>
+  <span class="badge" id="scoreBadge">0 pts</span>
+</div>
+
+<section class="screen active" id="start">
+  <div class="hero">
+    <div class="kicker">Serious Game · Electiva Scrum</div>
+    <h1>Agile Project <span class="grad">Decision Challenge</span></h1>
+    <p>Has sido asignado como líder del Proyecto NEXUS, una plataforma académica crítica. Tu misión no es “contestar preguntas”: debes tomar decisiones, gestionar tensiones y mantener el valor del proyecto mientras el contexto cambia.</p>
+
+    <div class="card">
+      <div class="grid g3">
+        <div><h3>$850 M</h3><p>Presupuesto</p></div>
+        <div><h3>10 meses</h3><p>Duración</p></div>
+        <div><h3>14 personas</h3><p>Equipo</p></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Registro del participante</h3>
+      <p style="margin-top:8px">Tus datos aparecerán en el certificado final.</p>
+      <div class="grid g2" style="margin-top:16px">
+        <input id="name" class="input" placeholder="Nombre">
+        <input id="lastname" class="input" placeholder="Apellido">
+      </div>
+      <button id="startBtn" class="btn primary" style="margin-top:16px">INGRESAR AL PROYECTO</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="briefing">
+  <div class="mission">
+    <div class="kicker">Briefing</div>
+    <h2>Tu rol: Project Lead</h2>
+    <div class="grid g3">
+      <div class="card"><h3>Leer contexto</h3><p>Los eventos tienen información incompleta, como ocurre en proyectos reales.</p></div>
+      <div class="card"><h3>Actuar</h3><p>Tomarás acciones sobre personas, prioridades, entregas y cambios.</p></div>
+      <div class="card"><h3>Interpretar</h3><p>Recibirás consecuencias técnicas, no simples mensajes de correcto o incorrecto.</p></div>
+    </div>
+    <div class="instruction">
+      <strong>Principio del laboratorio:</strong>
+      <p>Los valores Agile no eliminan procesos, documentación, contratos ni planes. Ayudan a decidir qué priorizar cuando esos elementos entran en tensión con el valor, la colaboración o la adaptación.</p>
+    </div>
+    <button class="btn primary next" data-next="m1">INICIAR PROYECTO</button>
+  </div>
+</section>
+
+<section class="screen" id="m1">
+  <div class="mission">
+    <div class="kicker">Evento 1 · Mes 2</div>
+    <h2>El pago falla y el reloj corre</h2>
+
+    <div class="dashboard">
+      <div class="metric"><strong id="val">72</strong><span>Valor</span></div>
+      <div class="metric"><strong id="risk">34</strong><span>Riesgo</span></div>
+      <div class="metric"><strong id="time">78</strong><span>Tiempo</span></div>
+      <div class="metric"><strong id="trust">76</strong><span>Confianza cliente</span></div>
+      <div class="metric"><strong id="collab">69</strong><span>Colaboración</span></div>
+    </div>
+
+    <div class="timeline">
+      <div class="node">Mes 1 · Diseño</div><div class="node active">Mes 2 · Integración</div><div class="node">Mes 4 · Cliente</div><div class="node">Mes 6 · Entrega</div><div class="node">Mes 8 · Cambio</div><div class="node">Mes 10 · Lanzamiento</div>
+    </div>
+
+    <div class="instruction">
+      <strong>Tu tarea:</strong>
+      <p>Arrastra a la sala de decisión a las personas que deberían participar en la resolución inmediata. Después selecciona la acción de gestión que ejecutarías.</p>
+    </div>
+
+    <div class="scene">
+      <div class="card scene-board">
+        <div class="person p1" draggable="true" data-role="dev">👨‍💻 Dev 1<small>Detectó el fallo</small></div>
+        <div class="person p2" draggable="true" data-role="dev">👩‍💻 Dev 2<small>Conoce la API</small></div>
+        <div class="person p3" draggable="true" data-role="arch">🧩 Arquitecto<small>Puede decidir</small></div>
+        <div class="person p4" draggable="true" data-role="pm">📋 PMO<small>Control de proceso</small></div>
+        <div class="room" id="room">SALA DE DECISIÓN<br><small>Arrastra aquí</small></div>
+      </div>
+
+      <div class="card">
+        <h3>Acción de gestión</h3>
+        <div class="action-stack" id="actions1" style="margin-top:14px">
+          <div class="action" data-val="formal">Activar flujo formal y esperar escalamiento.</div>
+          <div class="action" data-val="huddle">Resolver en una sesión de 15 minutos y registrar la decisión después.</div>
+          <div class="action" data-val="mail">Pedir informes por correo antes de reunir al equipo.</div>
+        </div>
+        <button class="btn primary" id="resolve1" style="margin-top:14px">EJECUTAR DECISIÓN</button>
+      </div>
+    </div>
+
+    <div class="consequence" id="c1"></div>
+    <button class="btn next hide" data-next="m2" id="go2">CONTINUAR AL MES 4</button>
+  </div>
+</section>
+
+<section class="screen" id="m2">
+  <div class="mission">
+    <div class="kicker">Evento 2 · Mes 4</div>
+    <h2>Tenemos 170 páginas… pero nada que mostrar</h2>
+
+    <div class="instruction">
+      <strong>Tu tarea:</strong>
+      <p>Distribuye el esfuerzo de las próximas dos semanas entre documentación y entrega funcional. Después compón un incremento mínimo arrastrando funcionalidades a la “Entrega 1”.</p>
+    </div>
+
+    <div class="card">
+      <h3>Asignación de esfuerzo</h3>
+      <div class="slider-grid" style="margin-top:16px">
+        <input type="range" min="0" max="100" value="55" id="workSlider">
+        <div class="badge" id="workMsg">55% producto / 45% documentación</div>
+      </div>
+    </div>
+
+    <div class="release-board" id="releaseBoard">
+      <div class="release" id="backlog"><strong>Backlog disponible</strong>
+        <span class="token" draggable="true">Login</span>
+        <span class="token" draggable="true">Recuperar contraseña</span>
+        <span class="token" draggable="true">Consulta de facturas</span>
+        <span class="token" draggable="true">Chat</span>
+        <span class="token" draggable="true">Noticias</span>
+      </div>
+      <div class="release" id="r1"><strong>Entrega 1</strong></div>
+      <div class="release"><strong>Entrega futura</strong><p class="small">Aún no es prioridad.</p></div>
+      <div class="release"><strong>Restricción</strong><p class="small">Debe quedar trazabilidad mínima del incremento entregado.</p></div>
+    </div>
+    <button class="btn primary" id="resolve2">CERRAR ITERACIÓN</button>
+    <div class="consequence" id="c2"></div>
+    <button class="btn next hide" data-next="m3" id="go3">CONTINUAR AL MES 6</button>
+  </div>
+</section>
+
+<section class="screen" id="m3">
+  <div class="mission">
+    <div class="kicker">Evento 3 · Mes 6</div>
+    <h2>El cliente quiere WhatsApp</h2>
+
+    <div class="card">
+      <h3>Cambio solicitado</h3>
+      <p style="margin-top:8px">El contrato contempla confirmaciones por correo. Los usuarios están migrando a WhatsApp. El cliente solicita integración inmediata.</p>
+    </div>
+
+    <div class="negotiation">
+      <div class="card">
+        <h3>Información disponible</h3>
+        <div class="grid g2" style="margin-top:14px">
+          <div class="factor"><span>Valor usuario</span><strong>ALTO</strong></div>
+          <div class="factor"><span>Costo</span><strong>MEDIO</strong></div>
+          <div class="factor"><span>Riesgo técnico</span><strong>BAJO</strong></div>
+          <div class="factor"><span>Impacto calendario</span><strong>MEDIO</strong></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Decisión de negociación</h3>
+        <div class="choice-grid" id="actions3" style="margin-top:14px">
+          <div class="choice" data-val="reject">Rechazar: no está en contrato</div>
+          <div class="choice" data-val="accept">Aceptar sin análisis</div>
+          <div class="choice" data-val="tradeoff">Negociar sustitución/prioridad</div>
+        </div>
+        <button class="btn primary" id="resolve3" style="margin-top:14px">CERRAR NEGOCIACIÓN</button>
+      </div>
+    </div>
+
+    <div class="consequence" id="c3"></div>
+    <button class="btn next hide" data-next="m4" id="go4">CONTINUAR AL MES 8</button>
+  </div>
+</section>
+
+<section class="screen" id="m4">
+  <div class="mission">
+    <div class="kicker">Evento 4 · Mes 8</div>
+    <h2>El mercado cambió</h2>
+
+    <div class="event">
+      <strong>ALERTA EXTERNA</strong>
+      <p style="margin-top:8px">Un competidor lanza una función que modifica las expectativas del mercado. El plan original sigue siendo técnicamente viable.</p>
+    </div>
+
+    <div class="roadmap">
+      <div class="month">M1<br>Diseño</div><div class="month">M2<br>Integración</div><div class="month">M3<br>Base</div><div class="month">M4<br>Cliente</div><div class="month">M5<br>Construcción</div><div class="month">M6<br>Entrega</div><div class="month">M7<br>Pruebas</div><div class="month">M8<br>Cambio</div>
+    </div>
+
+    <div class="instruction">
+      <strong>Tu tarea:</strong>
+      <p>Selecciona la respuesta del proyecto. Recuerda: adaptarse no es obedecer impulsos, es revisar decisiones usando nueva evidencia.</p>
+    </div>
+
+    <div class="choice-grid" id="actions4">
+      <div class="choice" data-val="freeze">Mantener plan sin cambios</div>
+      <div class="choice" data-val="panic">Cancelar y copiar al competidor</div>
+      <div class="choice" data-val="inspect">Inspeccionar valor, riesgos y prioridades; adaptar si se justifica</div>
+    </div>
+    <button class="btn primary" id="resolve4">ACTUALIZAR ROADMAP</button>
+    <div class="consequence" id="c4"></div>
+    <button class="btn next hide" data-next="finalChallenge" id="goFinal">IR AL CIERRE DEL PROYECTO</button>
+  </div>
+</section>
+
+<section class="screen" id="finalChallenge">
+  <div class="mission">
+    <div class="kicker">Cierre · Auditoría de agilidad</div>
+    <h2>¿Agilidad real o teatro ágil?</h2>
+    <p>Clasifica estas prácticas. Aquí ya no estás memorizando: estás auditando el comportamiento del proyecto.</p>
+
+    <div class="false-grid" id="audit">
+      <div class="false-card" data-correct="false">
+        <strong>“No documentamos porque somos ágiles.”</strong>
+        <div style="margin-top:10px"><button class="btn auditBtn" data-answer="true">Agilidad real</button> <button class="btn auditBtn" data-answer="false">Teatro ágil</button></div>
+      </div>
+      <div class="false-card" data-correct="true">
+        <strong>“Entregamos pequeños incrementos y ajustamos prioridades con feedback.”</strong>
+        <div style="margin-top:10px"><button class="btn auditBtn" data-answer="true">Agilidad real</button> <button class="btn auditBtn" data-answer="false">Teatro ágil</button></div>
+      </div>
+      <div class="false-card" data-correct="false">
+        <strong>“El cliente pidió un cambio; lo aceptamos sin revisar costo ni impacto.”</strong>
+        <div style="margin-top:10px"><button class="btn auditBtn" data-answer="true">Agilidad real</button> <button class="btn auditBtn" data-answer="false">Teatro ágil</button></div>
+      </div>
+      <div class="false-card" data-correct="true">
+        <strong>“El plan sigue existiendo, pero lo revisamos cuando aparece evidencia relevante.”</strong>
+        <div style="margin-top:10px"><button class="btn auditBtn" data-answer="true">Agilidad real</button> <button class="btn auditBtn" data-answer="false">Teatro ágil</button></div>
+      </div>
+    </div>
+    <button class="btn primary" id="finishBtn">CERRAR PROYECTO</button>
+    <div class="consequence" id="auditResult"></div>
+  </div>
+</section>
+
+<section class="screen" id="final">
+  <div class="mission">
+    <div class="center no-print">
+      <div class="kicker">Proyecto cerrado</div>
+      <h2 id="resultTitle">Resultado</h2>
+      <p id="resultText" style="margin-top:10px"></p>
+    </div>
+
+    <div class="card no-print">
+      <h3>Perfil de toma de decisiones</h3>
+      <div class="dashboard" style="margin-top:16px">
+        <div class="metric"><strong id="fVal">0</strong><span>Valor</span></div>
+        <div class="metric"><strong id="fRisk">0</strong><span>Riesgo</span></div>
+        <div class="metric"><strong id="fTime">0</strong><span>Tiempo</span></div>
+        <div class="metric"><strong id="fTrust">0</strong><span>Confianza</span></div>
+        <div class="metric"><strong id="fCollab">0</strong><span>Colaboración</span></div>
+      </div>
+    </div>
+
+    <div class="cert">
+      <div class="center">
+        <div style="font-weight:900;letter-spacing:.16em">CERTIFICADO DE FINALIZACIÓN</div>
+        <h2 style="margin-top:16px">Agile Project Decision Challenge</h2>
+        <p style="margin-top:12px">Se certifica que</p>
+        <div class="certName" id="certName"></div>
+        <p>completó satisfactoriamente el simulador autodidacta <strong>Proyecto NEXUS</strong>, aplicando los cuatro valores del Manifiesto Ágil a decisiones de gerencia de proyectos.</p>
+        <div class="certLine"></div>
+        <h3 id="certProfile"></h3>
+        <p id="certScore" style="margin-top:8px"></p>
+        <p id="certDate" style="margin-top:8px;font-size:14px"></p>
+      </div>
+    </div>
+
+    <div class="center no-print" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn primary" onclick="window.print()">IMPRIMIR / GUARDAR CERTIFICADO</button>
+      <button class="btn" onclick="location.reload()">REINICIAR</button>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script>
+const screens=[...document.querySelectorAll('.screen')];
+const order=['start','briefing','m1','m2','m3','m4','finalChallenge','final'];
+let student='';
+let score=0;
+let metrics={value:72,risk:34,time:78,trust:76,collab:69};
+let auditAnswers=new Map();
+
+function clamp(n){return Math.max(0,Math.min(100,n))}
+function apply(delta){
+ Object.keys(delta).forEach(k=>metrics[k]=clamp(metrics[k]+delta[k]));
+ renderMetrics();
+}
+function renderMetrics(){
+ document.getElementById('val')&&(document.getElementById('val').textContent=metrics.value);
+ document.getElementById('risk')&&(document.getElementById('risk').textContent=metrics.risk);
+ document.getElementById('time')&&(document.getElementById('time').textContent=metrics.time);
+ document.getElementById('trust')&&(document.getElementById('trust').textContent=metrics.trust);
+ document.getElementById('collab')&&(document.getElementById('collab').textContent=metrics.collab);
+}
+function show(id){
+ screens.forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ const i=order.indexOf(id);
+ document.getElementById('bar').style.width=(i/(order.length-1)*100)+'%';
+ const labels={start:'Inicio',briefing:'Briefing',m1:'Mes 2',m2:'Mes 4',m3:'Mes 6',m4:'Mes 8',finalChallenge:'Auditoría',final:'Cierre'};
+ document.getElementById('phaseBadge').textContent=labels[id]||'';
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.next').forEach(b=>b.onclick=()=>show(b.dataset.next));
+
+document.getElementById('startBtn').onclick=()=>{
+ const n=document.getElementById('name').value.trim(), l=document.getElementById('lastname').value.trim();
+ if(!n||!l){alert('Registra nombre y apellido para ingresar.');return}
+ student=n+' '+l;
+ document.getElementById('studentBadge').textContent=student;
+ show('briefing');
+};
+
+// M1 drag people
+let droppedRoles=[];
+document.querySelectorAll('.person').forEach(p=>{
+ p.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',p.dataset.role)});
+});
+const room=document.getElementById('room');
+room.addEventListener('dragover',e=>{e.preventDefault();room.classList.add('over')});
+room.addEventListener('dragleave',()=>room.classList.remove('over'));
+room.addEventListener('drop',e=>{
+ e.preventDefault();room.classList.remove('over');
+ const role=e.dataTransfer.getData('text/plain');
+ droppedRoles.push(role);
+ room.innerHTML='SALA DE DECISIÓN<br><small>'+droppedRoles.length+' participante(s) seleccionados</small>';
+});
+let action1=null;
+document.querySelectorAll('#actions1 .action').forEach(a=>a.onclick=()=>{
+ document.querySelectorAll('#actions1 .action').forEach(x=>x.classList.remove('selected'));
+ a.classList.add('selected'); action1=a.dataset.val;
+});
+document.getElementById('resolve1').onclick=()=>{
+ if(!action1){alert('Selecciona una acción de gestión.');return}
+ const goodTeam=droppedRoles.includes('dev')&&droppedRoles.includes('arch');
+ const c=document.getElementById('c1'); c.classList.add('show');
+ if(action1==='huddle'&&goodTeam){
+   score+=25; apply({time:+8,risk:-8,collab:+12,trust:+4,value:+3});
+   c.innerHTML='<strong>Decisión robusta.</strong><p>Priorizaste interacción directa entre quienes podían resolver el problema y mantuviste la trazabilidad después. Esto refleja el valor <b>Individuos e interacciones sobre procesos y herramientas</b>.</p><div class="stat-delta"><span class="delta pos">Tiempo +8</span><span class="delta pos">Colaboración +12</span><span class="delta pos">Riesgo -8</span></div>';
+ }else if(action1==='formal'){
+   score+=8; apply({time:-10,risk:+6,collab:-5});
+   c.innerHTML='<strong>Decisión controlada, pero lenta.</strong><p>Proteges el procedimiento, aunque retrasas una interacción que podía resolver el bloqueo. El proceso aporta control; el problema es convertirlo en barrera.</p><div class="stat-delta"><span class="delta neg">Tiempo -10</span><span class="delta neg">Riesgo +6</span></div>';
+ }else{
+   score+=12; apply({time:-5,collab:-3,risk:+2});
+   c.innerHTML='<strong>Comunicación insuficiente.</strong><p>Generas información, pero de forma indirecta. La agilidad busca conversaciones rápidas cuando el conocimiento está disponible.</p>';
+ }
+ document.getElementById('scoreBadge').textContent=score+' pts';
+ document.getElementById('go2').classList.remove('hide');
+ document.getElementById('resolve1').disabled=true;
+};
+
+// M2 slider
+const ws=document.getElementById('workSlider'), wm=document.getElementById('workMsg');
+ws.oninput=()=>wm.textContent=ws.value+'% producto / '+(100-ws.value)+'% documentación';
+let dragToken=null;
+document.querySelectorAll('.token').forEach(t=>{
+ t.addEventListener('dragstart',()=>dragToken=t);
+});
+['r1','backlog'].forEach(id=>{
+ const z=document.getElementById(id);
+ z.addEventListener('dragover',e=>e.preventDefault());
+ z.addEventListener('drop',e=>{e.preventDefault();if(dragToken)z.appendChild(dragToken)});
+});
+document.getElementById('resolve2').onclick=()=>{
+ const product=Number(ws.value), items=[...document.querySelectorAll('#r1 .token')].map(x=>x.textContent.trim());
+ const essential=items.includes('Login')&&items.includes('Consulta de facturas');
+ const c=document.getElementById('c2');c.classList.add('show');
+ if(product>=50&&product<=80&&essential){
+   score+=25;apply({value:+10,time:+5,trust:+8,risk:-5});
+   c.innerHTML='<strong>Iteración bien equilibrada.</strong><p>Generaste un incremento utilizable y mantuviste documentación suficiente. Esto expresa <b>Producto funcionando sobre documentación exhaustiva</b>: el avance se evidencia en valor usable, no en volumen documental.</p>';
+ }else if(product>90){
+   score+=12;apply({value:+6,risk:+8,trust:+2});
+   c.innerHTML='<strong>Entrega rápida, pero con deuda de trazabilidad.</strong><p>Agile no significa eliminar documentación. El objetivo es documentación suficiente para sostener el producto y la gobernanza.</p>';
+ }else{
+   score+=10;apply({time:-6,value:-4,trust:-3});
+   c.innerHTML='<strong>Demasiado esfuerzo sin evidencia de valor.</strong><p>La documentación puede ser útil, pero si desplaza continuamente la entrega funcional, el aprendizaje llega tarde.</p>';
+ }
+ document.getElementById('scoreBadge').textContent=score+' pts';
+ document.getElementById('go3').classList.remove('hide');
+ document.getElementById('resolve2').disabled=true;
+};
+
+// M3
+let action3=null;
+document.querySelectorAll('#actions3 .choice').forEach(a=>a.onclick=()=>{
+ document.querySelectorAll('#actions3 .choice').forEach(x=>x.classList.remove('selected'));
+ a.classList.add('selected');action3=a.dataset.val;
+});
+document.getElementById('resolve3').onclick=()=>{
+ if(!action3){alert('Selecciona una estrategia de negociación.');return}
+ const c=document.getElementById('c3');c.classList.add('show');
+ if(action3==='tradeoff'){
+   score+=25;apply({value:+10,trust:+12,risk:-4,time:-2});
+   c.innerHTML='<strong>Negociación basada en valor.</strong><p>Colaboraste con el cliente sin convertir el cambio en una orden automática. Analizaste trade-offs de costo, alcance y prioridad. Esto refleja <b>Colaboración con el cliente sobre negociación contractual</b>.</p>';
+ }else if(action3==='accept'){
+   score+=9;apply({trust:+4,risk:+10,time:-8,value:+3});
+   c.innerHTML='<strong>Complacencia no es colaboración.</strong><p>Aceptar sin análisis puede deteriorar alcance, costo y calendario. Agile no elimina la disciplina de gestión.</p>';
+ }else{
+   score+=8;apply({trust:-12,value:-8,risk:+3});
+   c.innerHTML='<strong>El contrato domina la conversación.</strong><p>Puede protegerte formalmente, pero también puede impedir capturar valor relevante. La colaboración busca una decisión informada, no una negativa automática.</p>';
+ }
+ document.getElementById('scoreBadge').textContent=score+' pts';
+ document.getElementById('go4').classList.remove('hide');
+ document.getElementById('resolve3').disabled=true;
+};
+
+// M4
+let action4=null;
+document.querySelectorAll('#actions4 .choice').forEach(a=>a.onclick=()=>{
+ document.querySelectorAll('#actions4 .choice').forEach(x=>x.classList.remove('selected'));
+ a.classList.add('selected');action4=a.dataset.val;
+});
+document.getElementById('resolve4').onclick=()=>{
+ if(!action4){alert('Selecciona una respuesta del proyecto.');return}
+ const c=document.getElementById('c4');c.classList.add('show');
+ if(action4==='inspect'){
+   score+=25;apply({value:+9,risk:-6,trust:+6,time:-2});
+   c.innerHTML='<strong>Adaptación con criterio.</strong><p>Usaste nueva evidencia para inspeccionar el roadmap antes de modificarlo. Esto representa <b>Responder al cambio sobre seguir un plan</b>. El plan orienta, pero no se convierte en dogma.</p>';
+ }else if(action4==='panic'){
+   score+=7;apply({risk:+14,time:-10,trust:-4});
+   c.innerHTML='<strong>Reacción impulsiva.</strong><p>Cambiar por ansiedad no es agilidad. La adaptación requiere inspección, evidencia y una decisión deliberada.</p>';
+ }else{
+   score+=8;apply({value:-10,trust:-6,risk:+7});
+   c.innerHTML='<strong>Plan protegido, valor expuesto.</strong><p>Mantener el plan solo porque fue aprobado puede ignorar información que cambia el valor esperado del proyecto.</p>';
+ }
+ document.getElementById('scoreBadge').textContent=score+' pts';
+ document.getElementById('goFinal').classList.remove('hide');
+ document.getElementById('resolve4').disabled=true;
+};
+
+// audit
+document.querySelectorAll('.false-card').forEach((c,i)=>{
+ c.querySelectorAll('.auditBtn').forEach(b=>b.onclick=()=>{
+   c.querySelectorAll('.auditBtn').forEach(x=>x.classList.remove('amber'));
+   b.classList.add('amber'); auditAnswers.set(i,b.dataset.answer);
+ });
+});
+document.getElementById('finishBtn').onclick=()=>{
+ if(auditAnswers.size<4){alert('Clasifica las cuatro prácticas antes de cerrar el proyecto.');return}
+ let bonus=0;
+ document.querySelectorAll('.false-card').forEach((c,i)=>{if(auditAnswers.get(i)===c.dataset.correct)bonus+=5});
+ score+=bonus;
+ document.getElementById('scoreBadge').textContent=score+' pts';
+ const pct=Math.round(score/120*100);
+ const profile=pct>=85?'LIDERAZGO ADAPTATIVO SÓLIDO':pct>=70?'BUEN CRITERIO ÁGIL':'CRITERIO EN DESARROLLO';
+ document.getElementById('resultTitle').textContent=profile;
+ document.getElementById('resultText').textContent=`${student}, cerraste el Proyecto NEXUS con ${score} de 120 puntos (${pct}%).`;
+ document.getElementById('fVal').textContent=metrics.value;
+ document.getElementById('fRisk').textContent=metrics.risk;
+ document.getElementById('fTime').textContent=metrics.time;
+ document.getElementById('fTrust').textContent=metrics.trust;
+ document.getElementById('fCollab').textContent=metrics.collab;
+ document.getElementById('certName').textContent=student;
+ document.getElementById('certProfile').textContent=profile;
+ document.getElementById('certScore').textContent=`Resultado: ${pct}% · Puntaje: ${score}/120`;
+ document.getElementById('certDate').textContent='Fecha de finalización: '+new Date().toLocaleDateString('es-CO',{year:'numeric',month:'long',day:'numeric'});
+ show('final');
+};
+</script>
+</body>
+</html>
